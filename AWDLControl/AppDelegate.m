@@ -151,18 +151,18 @@ NSString *const DefaultsSendNotifications = @"SendNotifications";
     NSAlert *alert = [NSAlert new];
     alert.alertStyle = NSAlertStyleInformational;
     NSString *appName = [[NSBundle mainBundle] infoDictionary][(__bridge NSString *)kCFBundleNameKey];
-    alert.messageText = @"Hide Menu Bar Item";
-    alert.informativeText = [NSString stringWithFormat:@"%@ will stay running in the background in its current mode. Double click %@ from the Finder to re-show its menu bar item.", appName, appName];
+    alert.messageText = NSLocalizedString(@"Hide Menu Bar Item", nil);
+    alert.informativeText = [NSString stringWithFormat:NSLocalizedString(@"%@ will stay running in the background in its current mode. Double click %@ from the Finder to re-show its menu bar item.", @"Both placeholders are the app name."), appName, appName];
 
     NSButton *notificationsButton = nil;
     if (_awdlMode == AWDLModeGame) {
-        notificationsButton = [NSButton checkboxWithTitle:@"Show notifications when AWDL changes" target:nil action:nil];
+        notificationsButton = [NSButton checkboxWithTitle:NSLocalizedString(@"Show notifications when AWDL changes", nil) target:nil action:nil];
         notificationsButton.state = [[NSUserDefaults standardUserDefaults] boolForKey:DefaultsSendNotifications] ? NSControlStateValueOn : NSControlStateValueOff;
         alert.accessoryView = notificationsButton;
     }
 
-    [alert addButtonWithTitle:@"Hide"];
-    [alert addButtonWithTitle:@"Cancel"];
+    [alert addButtonWithTitle:NSLocalizedString(@"Hide", nil)];
+    [alert addButtonWithTitle:NSLocalizedString(@"Cancel", nil)];
 
     [NSApp activateIgnoringOtherApps:YES];
     if (NSAlertFirstButtonReturn == [alert runModal]) {
@@ -238,9 +238,9 @@ NSString *const DefaultsSendNotifications = @"SendNotifications";
         UNMutableNotificationContent *noteContent = [UNMutableNotificationContent new];
         noteContent.title = @"AWDL Control";
         if (enabled == 1) {
-            noteContent.subtitle = @"AirDrop & Continuity are now available";
+            noteContent.subtitle = NSLocalizedString(@"AirDrop & Continuity are now available", nil);
         } else {
-            noteContent.subtitle = [NSString stringWithFormat:@"AWDL is disabled while using %@. AirDrop & Continuity are unavailable.", gameApp.localizedName];
+            noteContent.subtitle = [NSString stringWithFormat:NSLocalizedString(@"AWDL is disabled while using %@. AirDrop & Continuity are unavailable.", @"%@ is the name of the game."), gameApp.localizedName];
         }
         UNNotificationRequest *note = [UNNotificationRequest requestWithIdentifier:@"AWDLChange" content:noteContent trigger:nil];
         [[UNUserNotificationCenter currentNotificationCenter] addNotificationRequest:note withCompletionHandler:nil];
@@ -291,25 +291,25 @@ NSString *const DefaultsSendNotifications = @"SendNotifications";
 - (void)updateActiveMenuItem {
     if (!self.helperConnection) {
         _activeMenuItem.image = nil;
-        _activeMenuItem.title = @"Helper Inactive";
+        _activeMenuItem.title = NSLocalizedString(@"Helper Inactive", nil);
         _activeMenuItem.hidden = NO;
         _activeMenuSeparator.hidden = NO;
     } else if (_awdlMode == AWDLModeGame) {
         if (self.reachability.interfaceType == nw_interface_type_wired) {
             _activeMenuItem.image = nil;
-            _activeMenuItem.title = @"Connected via Ethernet";
+            _activeMenuItem.title = NSLocalizedString(@"Connected via Ethernet", nil);
         } else if (self.reachability.interfaceType != nw_interface_type_wifi) {
             _activeMenuItem.image = nil;
-            _activeMenuItem.title = @"Not Connected via Wi-Fi";
+            _activeMenuItem.title = NSLocalizedString(@"Not Connected via Wi-Fi", nil);
         } else if (self.lastGameApp.active) {
             _activeMenuItem.image = [self.lastGameApp.icon menuItemImage];
-            _activeMenuItem.title = [NSString stringWithFormat:@"Active for %@", self.lastGameApp.localizedName];
+            _activeMenuItem.title = [NSString stringWithFormat:NSLocalizedString(@"Active for %@", @"%@ is the name of the game."), self.lastGameApp.localizedName];
         } else if (self.lastGameApp && !self.lastGameApp.terminated) {
             _activeMenuItem.image = [self.lastGameApp.icon menuItemImage];
-            _activeMenuItem.title = [NSString stringWithFormat:@"Previously Active for %@", self.lastGameApp.localizedName];
+            _activeMenuItem.title = [NSString stringWithFormat:NSLocalizedString(@"Previously Active for %@", @"%@ is the name of the game."), self.lastGameApp.localizedName];
         } else {
             _activeMenuItem.image = nil;
-            _activeMenuItem.title = @"No Active Games";
+            _activeMenuItem.title = NSLocalizedString(@"No Active Games", nil);
         }
         _activeMenuItem.hidden = NO;
         _activeMenuSeparator.hidden = NO;
@@ -327,11 +327,11 @@ NSString *const DefaultsSendNotifications = @"SendNotifications";
     switch (self.helperService.status) {
         case SMAppServiceStatusNotFound:
         case SMAppServiceStatusNotRegistered:
-            self.registerButton.title = @"Register Helper";
+            self.registerButton.title = NSLocalizedString(@"Register Helper", nil);
             showWindow = YES;
             break;
         case SMAppServiceStatusRequiresApproval:
-            self.registerButton.title = @"Enable Helper";
+            self.registerButton.title = NSLocalizedString(@"Enable Helper", nil);
             showWindow = YES;
             break;
         default:
@@ -416,12 +416,11 @@ NSString *const DefaultsSendNotifications = @"SendNotifications";
     if (self.reregisterCount > 1) {
         NSAlert *alert = [NSAlert new];
         alert.alertStyle = NSAlertStyleCritical;
-        alert.messageText = @"Unable to communicate with helper";
+        alert.messageText = NSLocalizedString(@"Unable to communicate with helper", nil);
         NSString *appName = [[NSBundle mainBundle] infoDictionary][(__bridge NSString *)kCFBundleNameKey];
         alert.informativeText = [NSString stringWithFormat:
-                                 @"Try disabling the %@ background item in System Settings and then re-launch %@.\n\n"
-                                 @"If you see this error repeatedly, delete the app, reboot your system, and re-install the app.", appName, appName];
-        [alert addButtonWithTitle:@"System Settings"];
+                                 NSLocalizedString(@"Try disabling the %@ background item in System Settings and then re-launch %@.\n\nIf you see this error repeatedly, delete the app, reboot your system, and re-install the app.", @"Both placeholders are the app name."), appName, appName];
+        [alert addButtonWithTitle:NSLocalizedString(@"System Settings", nil)];
         [NSApp activateIgnoringOtherApps:YES];
         [alert runModal];
         [SMAppService openSystemSettingsLoginItems];
